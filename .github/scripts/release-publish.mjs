@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 
-const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
+const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).trim();
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const repo = process.env.GITHUB_REPOSITORY;
 const version = process.env.VERSION;
@@ -50,7 +50,7 @@ if (existing) {
   gh('release', 'delete', tag, '-R', repo, '--yes');
 }
 const patch = Number(version.split('.')[2]);
-const latest = !releases.some((r) => !r.draft && !r.prerelease && /^v0\.1\.\d+$/.test(r.tag_name) && Number(r.tag_name.split('.')[2]) > patch);
+const latest = !releases.some((r) => r.assets?.some((a) => a.name.startsWith('moepie-')) && !r.draft && !r.prerelease && /^v0\.1\.\d+$/.test(r.tag_name) && Number(r.tag_name.split('.')[2]) > patch);
 // Draft first: the updater cannot observe a release whose uploads are partial.
 // --target records the build SHA for prepare's retry/skip lookup only; the
 // reserved ref and verifyTag, not that metadata field, bind it to the build.

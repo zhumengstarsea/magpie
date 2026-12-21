@@ -45,7 +45,7 @@ function publish({ conflict = false, target = sha, annotated = false, moved = fa
   try {
     runInNewContext(script('release-publish.mjs'), {
       execFileSync, readdirSync: () => [...distFiles, 'release-notes.md'],
-      process: { env: { GITHUB_REPOSITORY: 'lingqiqi5211/moepie', VERSION: '0.1.2000' } }, console: { log() {} },
+      process: { env: { GITHUB_REPOSITORY: 'zhumengstarsea/magpie', VERSION: '0.1.2000' } }, console: { log() {} },
     });
   } catch (e) { error = e; }
   return { calls, refs, error };

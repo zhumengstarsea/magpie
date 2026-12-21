@@ -60,9 +60,20 @@ func githubGet(ctx context.Context, address string, out any) error {
 	return json.NewDecoder(io.LimitReader(res.Body, 16<<20)).Decode(out)
 }
 
+const firstFastVersion = "0.1.18"
+
 func (r githubRelease) version() string { return strings.TrimPrefix(r.Tag, "v") }
 func (r githubRelease) usable() bool {
-	return !r.Draft && !r.Prerelease && parse(r.version()) != nil
+	// Older releases in this repository contain the original Magpie binaries.
+	if r.Draft || r.Prerelease || parse(r.version()) == nil {
+		return false
+	}
+	for _, a := range r.Assets {
+		if strings.HasPrefix(a.Name, "moepie-") {
+			return true
+		}
+	}
+	return false
 }
 
 // githubList visits at most the same 1500 releases the Stable history
@@ -104,7 +115,7 @@ func githubLatest(ctx context.Context, lang string) (*Release, error) {
 		}
 		for _, r := range list {
 			urgent := urgentNotes.MatchString(r.Body)
-			if r.Published.IsZero() || r.Published.After(now) || (r.Published.After(cut) && !urgent) {
+			if r.Published.IsZero() || r.Published.After(now) || (r.Published.After(cut) && !urgent && r.version() != firstFastVersion) {
 				continue
 			}
 			if chosen.Tag == "" || Newer(r.version(), chosen.version()) {

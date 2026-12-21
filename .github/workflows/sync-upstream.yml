@@ -1,11 +1,7 @@
 name: Sync upstream
 
-# Mirror yetone/magpie main onto this fork's `up` branch only. `main` never
-# takes a merge: changes are picked from `up` one commit at a time, so the
-# subtraction stays readable and reversible.
+# Manually refresh the Moepie mirror without changing the Fast branch.
 on:
-  schedule:
-    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -21,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Update only up to upstream main
+      - name: Update only moepie/main to upstream main
         env:
           # Mirroring workflow files needs Workflows write, which the
-          # built-in GITHUB_TOKEN cannot grant. Never execute code from up.
+          # built-in GITHUB_TOKEN cannot grant. Never execute code from the mirror.
           GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
           GH_REPO: ${{ github.repository }}
         shell: bash
@@ -34,17 +30,17 @@ jobs:
             echo "::error::Set UPSTREAM_SYNC_TOKEN with Contents and Workflows write for this repository."
             exit 1
           fi
-          upstream=$(gh api repos/yetone/magpie/git/ref/heads/main --jq '.object.sha')
-          refs=$(gh api "repos/$GH_REPO/git/matching-refs/heads/up")
-          current=$(jq -r '.[] | select(.ref == "refs/heads/up") | .object.sha' <<< "$refs")
+          upstream=$(gh api repos/lingqiqi5211/moepie/git/ref/heads/main --jq '.object.sha')
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/heads/moepie/main")
+          current=$(jq -r '.[] | select(.ref == "refs/heads/moepie/main") | .object.sha' <<< "$refs")
           if [ "$current" = "$upstream" ]; then
-            echo "up is already at $upstream" >> "$GITHUB_STEP_SUMMARY"
+            echo "moepie/main is already at $upstream" >> "$GITHUB_STEP_SUMMARY"
           elif [ -n "$current" ]; then
-            gh api --method PATCH "repos/$GH_REPO/git/refs/heads/up" -f sha="$upstream" -F force=true
-            echo "up moved from $current to $upstream" >> "$GITHUB_STEP_SUMMARY"
+            gh api --method PATCH "repos/$GH_REPO/git/refs/heads/moepie/main" -f sha="$upstream" -F force=false
+            echo "moepie/main moved from $current to $upstream" >> "$GITHUB_STEP_SUMMARY"
           else
-            gh api --method POST "repos/$GH_REPO/git/refs" -f ref=refs/heads/up -f sha="$upstream"
-            echo "up created at $upstream" >> "$GITHUB_STEP_SUMMARY"
+            gh api --method POST "repos/$GH_REPO/git/refs" -f ref=refs/heads/moepie/main -f sha="$upstream"
+            echo "moepie/main created at $upstream" >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "Upstream main: $upstream" >> "$GITHUB_STEP_SUMMARY"
 
@@ -57,8 +53,8 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          if ! gh api "repos/$GH_REPO/compare/main...up" > "$RUNNER_TEMP/compare.json"; then
-            echo 'Could not compare main and up; inspect `git log --cherry-pick --right-only main...origin/up --oneline` locally.' >> "$GITHUB_STEP_SUMMARY"
+          if ! gh api "repos/$GH_REPO/compare/main...moepie/main" > "$RUNNER_TEMP/compare.json"; then
+            echo 'Could not compare main and moepie/main; inspect `git log --cherry-pick --right-only main...origin/moepie/main --oneline` locally.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           total=$(jq -r '.total_commits // 0' "$RUNNER_TEMP/compare.json")
@@ -70,5 +66,5 @@ jobs:
               echo "_(showing the last 40 returned; the compare API stops at 250)_"
             fi
             echo ""
-            echo 'This list may include cherry-picked patches. Check `git log --cherry-pick --right-only --no-merges main...origin/up --oneline` after `git fetch origin up`, then pick with `git cherry-pick -x <sha>`.'
+            echo 'This list may include cherry-picked patches. Check `git log --cherry-pick --right-only --no-merges main...origin/moepie/main --oneline` after `git fetch origin moepie/main`, then pick with `git cherry-pick -x <sha>`.'
           } >> "$GITHUB_STEP_SUMMARY"

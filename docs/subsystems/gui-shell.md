@@ -153,7 +153,7 @@ only when opening What's new or the update confirmation. The core keeps the
 existing fork release feed, API/language selection and startup checks; the
 module keeps the existing dialog rendering, links and focus behavior. Issue
 references still link to yetone/magpie, while fork release URLs stay with
-lingqiqi5211/moepie. The tray panel and an occupied modal update directly;
+zhumengstarsea/magpie. The tray panel and an occupied modal update directly;
 a failed optional import also leaves the update able to proceed. A failed
 What's new import reports the existing load error. Assets retain the server's
 ETag/revalidation policy; the module is outside the initial script budget.

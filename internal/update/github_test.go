@@ -28,7 +28,7 @@ func (f forkTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	if r.URL.Host != "api.github.com" && r.URL.Host != "github.com" {
 		f.t.Fatalf("unexpected external request: %s", r.URL)
 	}
-	if !strings.HasPrefix(r.URL.Path, "/repos/lingqiqi5211/moepie/releases") && !strings.HasPrefix(r.URL.Path, "/lingqiqi5211/moepie/releases/") {
+	if !strings.HasPrefix(r.URL.Path, "/repos/zhumengstarsea/magpie/releases") && !strings.HasPrefix(r.URL.Path, "/zhumengstarsea/magpie/releases/") {
 		f.t.Fatalf("request escaped fork: %s", r.URL)
 	}
 	clone := r.Clone(r.Context())
@@ -43,8 +43,8 @@ func TestForkReleasesAndNotes(t *testing.T) {
 	t.Setenv("MAGPIE_UPDATE_FEED", "")
 	t.Setenv("MAGPIE_NOTES_FEED", "")
 	stableFor(t, "")
-	const sumsURL = "https://github.com/lingqiqi5211/moepie/releases/download/v0.1.2000/SHA256SUMS"
-	const binaryURL = "https://github.com/lingqiqi5211/moepie/releases/download/v0.1.2000/moepie-cli-linux-amd64"
+	const sumsURL = "https://github.com/zhumengstarsea/magpie/releases/download/v0.1.2000/SHA256SUMS"
+	const binaryURL = "https://github.com/zhumengstarsea/magpie/releases/download/v0.1.2000/moepie-cli-linux-amd64"
 	missing := false
 	latest := map[string]any{"tag_name": "v0.1.2000", "body": twoNotes, "html_url": ReleasePage("0.1.2000"), "published_at": time.Now().Add(-time.Hour), "assets": []map[string]any{
 		{"name": "SHA256SUMS", "browser_download_url": sumsURL},
@@ -60,13 +60,13 @@ func TestForkReleasesAndNotes(t *testing.T) {
 				for k, v := range latest {
 					copy[k] = v
 				}
-				copy["assets"] = []any{}
+				copy["assets"] = latest["assets"].([]map[string]any)[1:]
 				json.NewEncoder(w).Encode(copy)
 			} else {
 				json.NewEncoder(w).Encode(latest)
 			}
 		default:
-			json.NewEncoder(w).Encode([]any{latest, map[string]any{"tag_name": "v0.1.1999", "body": "- earlier", "published_at": time.Now().AddDate(0, 0, -14)}})
+			json.NewEncoder(w).Encode([]any{latest, map[string]any{"tag_name": "v0.1.1999", "body": "- earlier", "assets": latest["assets"].([]map[string]any)[1:], "published_at": time.Now().AddDate(0, 0, -14)}})
 		}
 	}))
 	defer srv.Close()
@@ -201,8 +201,8 @@ func TestForkReleasesCarryGitHubToken(t *testing.T) {
 	if err := settings.Save(settings.Settings{GitHubToken: "ghp_update_check_tok"}); err != nil {
 		t.Fatal(err)
 	}
-	const sumsURL = "https://github.com/lingqiqi5211/moepie/releases/download/v0.1.2000/SHA256SUMS"
-	const binaryURL = "https://github.com/lingqiqi5211/moepie/releases/download/v0.1.2000/moepie-cli-linux-amd64"
+	const sumsURL = "https://github.com/zhumengstarsea/magpie/releases/download/v0.1.2000/SHA256SUMS"
+	const binaryURL = "https://github.com/zhumengstarsea/magpie/releases/download/v0.1.2000/moepie-cli-linux-amd64"
 	var mu sync.Mutex
 	var apiAuths, sumsAuths []string
 	mode := "ok"
@@ -278,5 +278,15 @@ func TestForkReleasesCarryGitHubToken(t *testing.T) {
 	}
 	if len(apiAuths) != 2 || apiAuths[0] != "Bearer ghp_update_check_tok" || apiAuths[1] != "" {
 		t.Fatalf("401 retry api auths = %q, want [Bearer ..., \"\"]", apiAuths)
+	}
+}
+
+func TestFastForkBoundary(t *testing.T) {
+	var releases []githubRelease
+	if err := json.Unmarshal([]byte(`[{"tag_name":"v0.1.2040","assets":[{"name":"magpie-windows-amd64.exe"}]},{"tag_name":"v0.1.18","assets":[{"name":"moepie-windows-amd64.exe"}]}]`), &releases); err != nil {
+		t.Fatal(err)
+	}
+	if releases[0].usable() || !releases[1].usable() || !Newer(firstFastVersion, "0.1.17") {
+		t.Fatal("wrong update lineage")
 	}
 }

@@ -6,11 +6,12 @@ name: privacy-filter
 
 on:
   push:
-    branches: [main, "pf/**"]
-    paths: ["native/privacy-filter/**", ".github/workflows/privacy-filter.yml"]
+    branches: [main]
+    paths: ["native/privacy-filter/**"]
     tags: ["pf-v*"]
   pull_request:
-    paths: ["native/privacy-filter/**", ".github/workflows/privacy-filter.yml"]
+    branches: [main]
+    paths: ["native/privacy-filter/**"]
   workflow_dispatch:
 
 permissions:

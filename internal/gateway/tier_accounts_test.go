@@ -31,6 +31,14 @@ import (
 // given, response.created and response.completed say the tiers it gives
 // for the one asked.
 func tierAccounts(t *testing.T, proOut, echo *bool, said ...func(asked string) (created, completed string)) func() []string {
+	return tierLogins(t, "pro", proOut, echo, said...)
+}
+
+func tierLogins(t *testing.T, second string, proOut, echo *bool, said ...func(asked string) (created, completed string)) func() []string {
+	t.Helper()
+	return tierLoginsWithRefusal(t, second, proOut, echo, 0, said...)
+}
+func tierLoginsWithRefusal(t *testing.T, second string, proOut, echo *bool, refuse int, said ...func(asked string) (created, completed string)) func() []string {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
@@ -55,7 +63,7 @@ func tierAccounts(t *testing.T, proOut, echo *bool, said ...func(asked string) (
 	os.WriteFile(filepath.Join(home, ".codex", "auth.json"), mustJSON(auth("plus@example.com", "acct-plus", "plus")), 0o600)
 	os.MkdirAll(filepath.Dir(provider.Path()), 0o755)
 	os.WriteFile(filepath.Join(filepath.Dir(provider.Path()), "logins.json"), mustJSON([]map[string]any{
-		{"agent": "codex", "user": "pro@example.com", "plan": "pro", "on": true, "seen": time.Now(), "auth": auth("pro@example.com", "acct-pro", "pro")},
+		{"agent": "codex", "user": "pro@example.com", "plan": second, "on": true, "seen": time.Now(), "auth": auth("pro@example.com", "acct-pro", second)},
 	}), 0o600)
 
 	var mu sync.Mutex
@@ -78,6 +86,11 @@ func tierAccounts(t *testing.T, proOut, echo *bool, said ...func(asked string) (
 		mu.Lock()
 		tried = append(tried, acct+":"+q.Tier)
 		mu.Unlock()
+		if refuse != 0 && q.Tier == "priority" {
+			w.WriteHeader(refuse)
+			io.WriteString(w, `{"error":{"message":"Unsupported parameter: 'service_tier' is not supported with this model.","param":"service_tier","code":"unsupported_parameter"}}`)
+			return
+		}
 		if acct == "acct-pro" && proOut != nil && *proOut {
 			w.WriteHeader(429)
 			io.WriteString(w, `{"error":{"message":"You've hit your usage limit"}}`)

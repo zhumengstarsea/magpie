@@ -4601,7 +4601,7 @@ async function backAsNew(was) {
 function updateStuck(u) {
   const p = u.packaged;
   if (p) return p.command ? t("{manager} installed magpie ({pkg}), so {manager} updates it, not magpie: {cmd}", { manager: p.manager, pkg: p.package, cmd: p.command }) : t("{manager} installed magpie, so {manager} updates it, not magpie.", { manager: p.manager });
-  if (u.stuck === "container") return t("magpie runs in a container, so it can't update itself; pull the new image (docker pull ghcr.io/yetone/magpie:latest) and recreate the container.");
+  if (u.stuck === "container") return t("magpie runs in a container, so it can't update itself; pull the new image (docker pull ghcr.io/zhumengstarsea/moepie:latest) and recreate the container.");
   if (u.stuck === "not-writable") return t("magpie can't write to the folder it runs from ({dir}), so it can't update itself; move it to a folder you can write to and open it from there.", { dir: u.stuckDir || "" });
   return u.stuck === "translocated"
     ? t("macOS is running magpie from a temporary copy, so it can't update itself; move magpie to Applications and open it from there.")
@@ -4614,7 +4614,7 @@ function updateStuck(u) {
 // their issue was fixed). Not in the tray's panel, where a dialog has no
 // room; Settings' version row opens it again, and with an update waiting,
 // that one's notes first.
-const ISSUES = "https://github.com/yetone/magpie/issues/";
+const ISSUES = "https://github.com/zhumengstarsea/magpie/issues/";
 let whatsNewAsked = false;
 // cliBehindOnce: the terminal's magpie is a copied file rather than the
 // installer's link, so it can't follow the app's updates (#531's lesson: a
@@ -13023,6 +13023,26 @@ function renderAccounts(a, p) {
     const capFor = (w) => windowCapOf(p, l.user, w);
     // how many requests it has out at once, and waiting (#892)
     if (p) pill(laneLimitPill(p, l.user, p.id + "@" + String(l.user).toLowerCase(), l.user));
+    if (a.agent === "codex") {
+      const mode = state.settings?.codexFastModes?.[l.user.toLowerCase()] || "follow";
+      const opts = [
+        ["follow", "Default", "Follow the original request and routing settings"],
+        ["on", "On", "Request priority when supported"],
+        ["off", "Off", "Remove Fast and Ultrafast requests"],
+      ].map(([v, name, note]) => ({v, name, note, pill: t("Fast {mode}", {mode: t(name)})}));
+      const fast = pickPill(opts, mode, null, "Codex Fast", "Fast mode for this account", async choice => {
+        fast.disabled = true;
+        try {
+          prefs = await writingPrefs(api("settings/codex-fast", {user: l.user, mode: choice}));
+          state.settings = prefs;
+        } catch (err) {
+          statusErr(err);
+        } finally {
+          renderProviders();
+        }
+      });
+      tools.append(fast);
+    }
     // per-account proxy/switch mode on Antigravity (inherits channel SwitchOnly when unset)
     if (p && a.agent === "antigravity") line.append(accountModePill(p, l.user));
     if (a.agent === "codex" && !sub?.plugin && !l.active && (l.accessOnly || !l.lapsed)) {
@@ -19599,9 +19619,8 @@ function renderCLI(r) {
 // Settings' Download source (#893): where an update's file is downloaded
 // from — GitHub, or a GitHub download mirror put before its URL, the same
 // setting `magpie update mirror` writes. magpie names no mirror of its
-// own; the feed and each file's SHA-256 still come from usemagpie.ai, and a
-// file that doesn't match is never installed. A draft and its error are
-// kept across the page being drawn again.
+// own. GitHub Releases supplies the checksums. A
+// mismatched file is never installed.
 let mirrorEditing = false, mirrorDraft = "", mirrorErr = "";
 function setUpdateMirror(mirror) {
   return writingPrefs(api("settings/update-mirror", { mirror }))
@@ -19615,10 +19634,10 @@ function renderUpdateMirror(r, s) {
   const sub = el("div", "sub");
   who.append(sub);
   const m = s.updateMirror || "";
-  sub.textContent = mirrorErr || (m ? t("Updates are downloaded through this mirror, each checked against usemagpie.ai's checksum")
+  sub.textContent = mirrorErr || (m ? t("Updates are downloaded through this mirror, each checked against the checksum from GitHub Releases")
     : t("Updates are downloaded from GitHub; a mirror can be used where GitHub is slow"));
   sub.classList.toggle("err", !!mirrorErr);
-  sub.title = t("The update and its checksum always come from usemagpie.ai; a file from the mirror that doesn't match it is not installed.");
+  sub.title = t("The update and its checksum always come from GitHub Releases; a file from the mirror that doesn't match it is not installed.");
   if (!mirrorEditing) {
     if (m) {
       const official = el("button", "text", t("Use GitHub"));
@@ -19845,8 +19864,8 @@ function renderSettings() {
   // MAGPIE_PUBLIC_URL, where other machines reach it (#1551)
   if (s.publicURL && gw !== s.publicURL) row(t("Public address"), t("MAGPIE_PUBLIC_URL: where other computers reach the gateway, with a gateway key"), s.publicURL, copyBtn(s.publicURL, t("Public address"))).id = "publicURLRow";
   const site = el("button", "text", t("Open"));
-  site.onclick = () => api("open", { url: "https://usemagpie.ai" }).catch(() => {});
-  row(t("Website"), t("downloads, docs and what's new"), "usemagpie.ai", site);
+  site.onclick = () => api("open", { url: "https://github.com/zhumengstarsea/magpie/releases" }).catch(() => {});
+  row(t("Website"), t("downloads, docs and what's new"), "GitHub Releases", site);
   const lic = el("button", "text", t("View"));
   lic.onclick = showNotices;
   row(t("Open-source licenses"), t("the notices of the code and data magpie is built with"), "", lic);
@@ -19859,8 +19878,8 @@ function renderSettings() {
   const repo = el("button", "github");
   repo.innerHTML = GITHUB_SVG;
   repo.append(el("span", "", "GitHub"));
-  repo.title = "github.com/yetone/magpie";
-  repo.onclick = () => api("open", { url: "https://github.com/yetone/magpie" }).catch(() => {});
+  repo.title = "github.com/zhumengstarsea/magpie";
+  repo.onclick = () => api("open", { url: "https://github.com/zhumengstarsea/magpie" }).catch(() => {});
   row(t("Community"), t("questions, ideas and feedback, on Discord or GitHub"), "", join, repo);
   // magpie uninstall, from the app (Jevik_AI on X deleted magpie's folders
   // by hand and Codex kept pointing at a gateway that was gone). Never in a

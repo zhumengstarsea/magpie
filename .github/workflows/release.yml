@@ -9,7 +9,7 @@ on:
         type: string
         default: main
       version:
-        description: 'Optional 0.1.N version; empty increments the highest local tag'
+        description: 'Optional 0.1.N version; empty increments the highest Moepie release'
         type: string
       publish:
         description: 'Publish after checks (off builds artifacts only)'

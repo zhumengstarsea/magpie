@@ -2,7 +2,7 @@ import { appendFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-const api = (path) => JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8' }));
+const api = (path) => JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
 const repo = process.env.GITHUB_REPOSITORY;
 const sha = git('rev-parse', 'HEAD');
 git('merge-base', '--is-ancestor', sha, 'origin/main');
@@ -29,9 +29,9 @@ if (!version && published) {
 // it for the same commit instead of burning a patch version.
 if (!version) version = releases.find((r) => r.draft && r.target_commitish === sha)?.tag_name.replace(/^v/, '') || '';
 if (!version) {
-  const patches = [...tags, ...releases.map((r) => r.tag_name)]
+  const patches = releases.filter((r) => r.assets?.some((a) => a.name.startsWith('moepie-'))).map((r) => r.tag_name)
     .map((t) => /^v0\.1\.(\d+)$/.exec(t)?.[1]).filter(Boolean).map(Number);
-  version = `0.1.${Math.max(0, ...patches) + 1}`;
+  version = `0.1.${Math.max(17, ...patches) + 1}`;
 }
 if (!/^0\.1\.(0|[1-9]\d*)$/.test(version)) throw new Error('Version must be 0.1.N, without a v prefix');
 if (tags.includes(`v${version}`)) {

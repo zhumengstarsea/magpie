@@ -2646,6 +2646,10 @@ function ledDetail(r, cols) {
   if (proto || r.ws) add("Protocol", proto && r.ws ? proto + " · WebSocket" : proto || "WebSocket");
   // why the upstream said its reply ended, in its own words: a reply that
   // ended too soon is told apart by it (蓝猫 on Discord)
+  if (r.tier_sent || r.tier_served || r.tier_asked) {
+    add("Tier sent", r.tier_sent || "—");
+    add("Tier reported", r.tier_served || "—");
+  }
   add("Upstream stop reason", r.stop);
   // the provider an aggregator (OpenRouter …) said answered behind it
   add("Upstream provider", r.upstream);
@@ -3947,6 +3951,11 @@ function ledRowEl(r, key) {
   if (access) {
     const badge = el("span", "src access access-" + r.access, t(access));
     badge.title = t(access);
+    badges.append(badge);
+  }
+  if (["priority", "fast", "ultrafast"].includes(r.tier_sent)) {
+    const badge = el("span", "src", r.tier_sent === "ultrafast" ? "Ultrafast" : "Fast");
+    badge.title = t("Tier sent") + " · " + r.tier_sent + (r.tier_served ? " / " + t("Tier reported") + " · " + r.tier_served : "");
     badges.append(badge);
   }
   const proto = ledProtoBadge(r);

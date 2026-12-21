@@ -1,5 +1,5 @@
 // Package update keeps magpie current. Builds are published as GitHub
-// releases of lingqiqi5211/moepie, including SHA-256 checksums.
+// releases of zhumengstarsea/magpie, including SHA-256 checksums.
 //
 // The macOS app replaces its own bundle: the new zip is downloaded, checked
 // against its hash, unpacked, and accepted only if it is signed by the same
@@ -37,10 +37,12 @@ import (
 	"github.com/yetone/magpie/internal/source"
 )
 
-// Site is this fork's release page.
-const Site = "https://github.com/lingqiqi5211/moepie/releases"
+const repository = "zhumengstarsea/magpie"
 
-const releaseAPI = "https://api.github.com/repos/lingqiqi5211/moepie/releases"
+// Site is this fork's release page.
+const Site = "https://github.com/" + repository + "/releases"
+
+const releaseAPI = "https://api.github.com/repos/" + repository + "/releases"
 
 // Feed is where the newest release is described. MAGPIE_UPDATE_FEED points
 // it elsewhere, for testing an update against a local server.

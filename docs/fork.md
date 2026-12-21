@@ -1,4 +1,8 @@
-# This fork
+# Moepie Fast
+
+This repository ships the Fast variant from `main`. The manual sync workflow targets `moepie/main`. The `magpie/main` mirror and `magpie/custom` are separate from the release process.
+
+## Original Moepie fork notes
 
 `lingqiqi5211/moepie` builds on [yetone/magpie](https://github.com/yetone/magpie)
 and removes what this fork does not use. Upstream moves fast, so the two

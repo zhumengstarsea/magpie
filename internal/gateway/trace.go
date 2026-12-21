@@ -451,7 +451,8 @@ type Try struct {
 	// reply said it ran at, when it said one (#1784)
 	Tier       string `json:"tier,omitempty"`
 	TierServed string `json:"tierServed,omitempty"`
-	Fail       string `json:"fail,omitempty"` // why it failed, as rest tells it
+	TierKnown  bool   `json:"tierKnown,omitempty"` // an empty sent tier can override a group's Fast choice
+	Fail       string `json:"fail,omitempty"`      // why it failed, as rest tells it
 	Error      string `json:"error,omitempty"`
 	Rest       *Rest  `json:"rest,omitempty"`  // how long it now sits out; none when it was the last to try
 	Again      int64  `json:"again,omitempty"` // ms waited before it was tried again, the last one left

@@ -345,6 +345,8 @@ type Settings struct {
 	// say, how early is the same trade for each. Read through
 	// ResetLead, which takes a value out of range for the default.
 	CodexResetLead int `json:"codexResetLead,omitempty"`
+	// CodexFastModes overrides the outgoing GPT tier by normalized login name. Missing entries follow the client.
+	CodexFastModes map[string]string `json:"codexFastModes,omitempty"`
 	// CodexNoCredits are the ChatGPT accounts (lower-case) that don't
 	// spend their credits: once a usage window is used up, routing holds
 	// the account as used up and goes on to the user's other accounts,

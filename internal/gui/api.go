@@ -1715,6 +1715,7 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 			in.CodexAutoResetOnly = cur.CodexAutoResetOnly // and at which of the two times
 			in.CodexResetLead = cur.CodexResetLead         // and how early before one expires (codex-reset-lead)
 			// and which of them spend their credits, set there too
+			in.CodexFastModes = cur.CodexFastModes
 			in.CodexNoCredits = cur.CodexNoCredits
 			in.CodexCreditsLast = cur.CodexCreditsLast // and which only after everything else
 			// and each Codex account's own daily warm-up (codex-warm-at below)
@@ -2328,6 +2329,35 @@ func Handler(w Windows, gw *gateway.Server) http.Handler {
 	// whether a Codex account spends its credits once its allowance is
 	// used up, the Usage card's toggle, set on its own, and with Last
 	// whether only after everything else (left as it is when not sent)
+	mux.HandleFunc("POST /api/settings/codex-fast", func(w http.ResponseWriter, r *http.Request) {
+		var in struct{ User, Mode string }
+		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+			fail(w, err)
+			return
+		}
+		user := strings.ToLower(strings.TrimSpace(in.User))
+		if user == "" || (in.Mode != "on" && in.Mode != "off" && in.Mode != "follow") {
+			fail(w, fmt.Errorf("invalid Codex account or Fast mode"))
+			return
+		}
+		if err := settings.Edit(func(s *settings.Settings) error {
+			modes := make(map[string]string, len(s.CodexFastModes)+1)
+			for k, v := range s.CodexFastModes {
+				if k != user {
+					modes[k] = v
+				}
+			}
+			if in.Mode != "follow" {
+				modes[user] = in.Mode
+			}
+			s.CodexFastModes = modes
+			return nil
+		}); err != nil {
+			fail(w, err)
+			return
+		}
+		writeJSON(w, settingsState())
+	})
 	mux.HandleFunc("POST /api/settings/codex-credits", func(rw http.ResponseWriter, r *http.Request) {
 		var in struct {
 			User string

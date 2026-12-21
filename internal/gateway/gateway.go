@@ -3417,7 +3417,15 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		heldOver := false       // held as overloaded (overloadHeld)
 		var queued int64        // ms it waited for a slot of its key's or account's
 		var laneErr error       // turned away by its key's or account's queue
-		at := &wireAt{}         // the level a translated request was built at
+		at := &wireAt{}
+		if tr != nil {
+			at.onTier = func(tier string) {
+				s.trace.update(tr, func(t *Route) {
+					last := &t.Tries[len(t.Tries)-1]
+					last.Tier, last.TierKnown = tier, true
+				})
+			}
+		}
 		// the models Copilot's Auto picked for it, where from, and which
 		// were refused (#256)
 		autoPicked := func() []provider.AutoPick { return nil }
@@ -3656,7 +3664,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, from provider.Pro
 		wentTier = at.tier
 		ended = time.Now()
 		try := Try{ID: c.rest, Model: c.model, Effort: wentAt, Picked: picked, Fixed: fixed, RuleEffort: ruled, Fast: fast, Start: began, Done: true, Status: call.Status, Millis: ended.Sub(began).Milliseconds(), Error: call.Error, Queued: queued,
-			Served: call.Usage.Served, Upstream: call.Usage.Upstream, Pin: c.p.ClinePassAsked(c.model), Tier: wentTier, TierServed: call.Usage.Tier, Auto: autoPicked(),
+			Served: call.Usage.Served, Upstream: call.Usage.Upstream, Pin: c.p.ClinePassAsked(c.model), Tier: wentTier, TierKnown: true, TierServed: call.Usage.Tier, Auto: autoPicked(),
 			Net: nt.timing(began, queued), SentBy: sentBy(c.p)}
 		if resetFirst != nil {
 			// the reset spent for it before it was asked
@@ -5243,6 +5251,25 @@ func (s *Server) forward(ctx context.Context, p provider.Provider, to provider.P
 
 // forwardOnce is one request to the provider, as forward makes it.
 func (s *Server) forwardOnce(ctx context.Context, p provider.Provider, to provider.Protocol, path string, body []byte, in http.Header) (*http.Response, error) {
+	if to != provider.Responses || path != "/responses" || p.Account == nil || p.Account.Agent != "codex" {
+		return s.sendPreparedOnce(ctx, p, to, path, body, in, nil)
+	}
+	at, _ := ctx.Value(wireAtKey{}).(*wireAt)
+	if at == nil {
+		at = &wireAt{}
+		ctx = withWireAt(ctx, at)
+	}
+	at.accountPriority = false
+	res, err := s.sendPreparedOnce(ctx, p, to, path, body, in, at)
+	if err == nil && at.accountPriority && accountFastRefused(res) {
+		// Scoped to this account attempt, including later repairs of this request.
+		at.refusedPriority = true
+		return s.sendPreparedOnce(ctx, p, to, path, body, in, at)
+	}
+	return res, err
+}
+
+func (s *Server) sendPreparedOnce(ctx context.Context, p provider.Provider, to provider.Protocol, path string, body []byte, in http.Header, at *wireAt) (*http.Response, error) {
 	ctx = s.metered(p.Via(ctx), p, "")
 	body = deepseekToolPatterns(p, to, body)
 	body = grokToolPatterns(p, to, body)
@@ -5330,6 +5357,13 @@ func (s *Server) forwardOnce(ctx context.Context, p provider.Provider, to provid
 	}
 	if !countsTokens(path) {
 		// the tier it goes at, the user's own fields in it (#1784)
+		if at != nil {
+			if at.refusedPriority {
+				body = withoutTopMember(body, tierField)
+			} else {
+				body, at.accountPriority = codexAccountFast(p.Account, body)
+			}
+		}
 		noteWireTier(ctx, to, body)
 	}
 	if to == provider.Anthropic && p.IsVertex() {

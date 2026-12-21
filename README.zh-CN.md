@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/lingqiqi5211/moepie"><img src="site/public/img/icon-256.png" width="112" alt="moepie"></a>
+<a href="https://github.com/zhumengstarsea/magpie"><img src="site/public/img/icon-256.png" width="112" alt="moepie"></a>
 
 # moepie
 
@@ -10,10 +10,10 @@
 在菜单栏、桌面窗口、终端 TUI 或浏览器里点一下就能换模型；所有 Agent 共用一个本地网关，某个账号额度耗尽时自动切到下一个账号。<br>
 基于 [yetone/magpie](https://github.com/yetone/magpie) 持续维护，换成猫派图标，并加入便携数据目录、请求流量拆解和默认关闭赞助商推荐等改动。
 
-[![Release](https://img.shields.io/github/v/release/lingqiqi5211/moepie?label=release&color=111111)](https://github.com/lingqiqi5211/moepie/releases/latest) [![Stars](https://img.shields.io/github/stars/lingqiqi5211/moepie?style=flat&color=111111)](https://github.com/lingqiqi5211/moepie/stargazers) [![Docker](https://img.shields.io/badge/Docker-ghcr.io-2496ED?logo=docker&logoColor=white)](#docker) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)<br>
+[![Release](https://img.shields.io/github/v/release/zhumengstarsea/magpie?label=release&color=111111)](https://github.com/zhumengstarsea/magpie/releases/latest) [![Stars](https://img.shields.io/github/stars/zhumengstarsea/magpie?style=flat&color=111111)](https://github.com/zhumengstarsea/magpie/stargazers) [![Docker](https://img.shields.io/badge/Docker-ghcr.io-2496ED?logo=docker&logoColor=white)](#docker) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)<br>
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white) ![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![Termux](https://img.shields.io/badge/Termux-000000?logo=android&logoColor=white)
 
-**[下载发布版](https://github.com/lingqiqi5211/moepie/releases/latest)** &nbsp;·&nbsp; **[moepie 的独立特性](#moepie-的独立特性)** &nbsp;·&nbsp; **[快速开始](#快速开始)** &nbsp;·&nbsp; **[分支说明](docs/fork.md)** &nbsp;·&nbsp; **[完整参考（英文）](docs/reference.md)** &nbsp;·&nbsp; [English](README.md) · **简体中文**
+**[下载发布版](https://github.com/zhumengstarsea/magpie/releases/latest)** &nbsp;·&nbsp; **[moepie 的独立特性](#moepie-的独立特性)** &nbsp;·&nbsp; **[快速开始](#快速开始)** &nbsp;·&nbsp; **[分支说明](docs/fork.md)** &nbsp;·&nbsp; **[完整参考（英文）](docs/reference.md)** &nbsp;·&nbsp; [English](README.md) · **简体中文**
 
 <br>
 
@@ -23,6 +23,8 @@
 </picture>
 
 </div>
+
+基于 [Moepie](https://github.com/lingqiqi5211/moepie) 的 Fast 改版。在供应商的 Codex 账号菜单中可单独开启、关闭 Fast 或跟随客户端。首次切换请手动安装本仓库的版本，后续更新来自本仓库。
 
 <br>
 
@@ -48,7 +50,7 @@
 | **用量概览与流量拆解** | 统一了概览与请求页的 KPI 指标条，提供首字耗时（TTFT）趋势、**流量**堆叠柱图（`↑ 上行 · ↓ 下行`）、实时网关速率以及可展开的**发往上游**拆解（会话内容、工具定义、系统提示词、图像、未测量）。 |
 | **便携数据目录** | 在 **设置 → 通用 → 数据目录** 中可以在默认路径（`~/.config/moepie`）和程序旁的便携目录 `data/` 之间切换，支持 SHA-256 校验事务迁移、旧版 `~/.config/magpie` 自动迁移和技能符号链接自动重连（详见 [docs/data-directory.md](docs/data-directory.md)）。 |
 | **跨 Agent 检索与扩展能力** | 支持跨 Agent 全文搜索会话（`moepie sessions search` 与本地 MCP）、账号/API key 定时暂停、Azure Blob 同步、本地隐私过滤模型 GPU 选择、OpenCode Go/Zen 以及 Antigravity ACP 直连模式。 |
-| **多平台打包与自动更新** | 内置更新器直接从 `lingqiqi5211/moepie` Releases 拉取更新与 `SHA256SUMS` 校验，并提供 Arch Linux pacman 软件源（`[moepie]` / `[moepie-aarch64]`）与多架构 Docker 镜像（`ghcr.io/lingqiqi5211/moepie`）。 |
+| **多平台打包与自动更新** | 内置更新器直接从 `zhumengstarsea/magpie` Releases 拉取更新与 `SHA256SUMS` 校验，并提供 Arch Linux pacman 软件源（`[moepie]` / `[moepie-aarch64]`）与多架构 Docker 镜像（`ghcr.io/zhumengstarsea/moepie`）。 |
 
 `moepie` 保留了上游的核心协议与兼容入口，方便直接复用现有工具链和社区插件。本地网关默认监听 `127.0.0.1:3425`，`OPENAI_API_KEY=magpie`、`/v1/magpie/...` 路径、`MAGPIE_*` 环境变量、`magpie://` 导入链接和 `@magpie-community/*` 插件都能直接工作；原本存放在 `~/.config/magpie` 的配置会在启动时自动迁移到 `~/.config/moepie`。
 
@@ -58,16 +60,16 @@
 
 | 方式 | 适用平台 | 获取与安装 |
 | :-- | :-- | :-- |
-| **GitHub Releases** | macOS / Windows / Linux / Termux | 从 [Releases](https://github.com/lingqiqi5211/moepie/releases/latest) 下载桌面版（`moepie-darwin-<arch>.dmg`、`moepie-windows-<arch>.exe`、`moepie-linux-<arch>`）或纯终端版（`moepie-cli-<os>-<arch>`，含 `android/arm64`），配合 `SHA256SUMS` 校验完整性 |
+| **GitHub Releases** | macOS / Windows / Linux / Termux | 从 [Releases](https://github.com/zhumengstarsea/magpie/releases/latest) 下载桌面版（`moepie-darwin-<arch>.dmg`、`moepie-windows-<arch>.exe`、`moepie-linux-<arch>`）或纯终端版（`moepie-cli-<os>-<arch>`，含 `android/arm64`），配合 `SHA256SUMS` 校验完整性 |
 | **Arch Linux** | x86_64 / ARM64 | 添加 `[moepie]` 或 `[moepie-aarch64]` 软件源后用 `pacman` 安装 `moepie-bin` 或 `moepie-cli-bin`（详见 [Arch Linux](#arch-linux)） |
-| **Docker** | 服务器 / NAS | 运行多架构镜像 `ghcr.io/lingqiqi5211/moepie`（详见 [Docker](#docker)） |
+| **Docker** | 服务器 / NAS | 运行多架构镜像 `ghcr.io/zhumengstarsea/moepie`（详见 [Docker](#docker)） |
 | **源码编译** | Go 1.25 及以上环境 | 克隆本仓库后通过 `make` 编译（命令见下方） |
 
-> 发布版内置自动更新，元数据与 `SHA256SUMS` 均从 `lingqiqi5211/moepie` Releases 拉取。macOS 发布包在未配置签名证书时采用 ad-hoc 签名，首次打开如果触发系统拦截提示，须在「系统设置 → 隐私与安全性」里手动允许运行。另外因为 `go.mod` 沿用了上游模块路径，从源码编译时请直接克隆仓库并用 `make`，不要使用 `go install`。
+> 发布版内置自动更新，元数据与 `SHA256SUMS` 均从 `zhumengstarsea/magpie` Releases 拉取。macOS 发布包在未配置签名证书时采用 ad-hoc 签名，首次打开如果触发系统拦截提示，须在「系统设置 → 隐私与安全性」里手动允许运行。另外因为 `go.mod` 沿用了上游模块路径，从源码编译时请直接克隆仓库并用 `make`，不要使用 `go install`。
 
 ```sh
-git clone https://github.com/lingqiqi5211/moepie.git
-cd moepie
+git clone https://github.com/zhumengstarsea/magpie.git
+cd magpie
 make build   # 桌面版，输出 ./moepie
 make cli     # 纯终端版（无需 GTK / WebView），输出 ./moepie
 ```
@@ -205,7 +207,7 @@ moepie plugin options model-map '{"mapping": {"fast": "deepseek/deepseek-chat"}}
 | :-- | :-- |
 | **局域网共享与网关密钥** | 开启局域网共享后，可给不同客户端签发独立网关 key，配置日/周/月 token 与费用上限、允许模型范围、短期 TTL 密钥及 CI OIDC 换签 |
 | **远程网关** | 笔记本可以直接使用台式机或服务器上 `moepie` 托管的服务商、账号与路由组，同时继续管理本机 Agent |
-| **Docker 部署** | 在服务器或 NAS 上运行 `ghcr.io/lingqiqi5211/moepie`，通过浏览器管理配置 |
+| **Docker 部署** | 在服务器或 NAS 上运行 `ghcr.io/zhumengstarsea/moepie`，通过浏览器管理配置 |
 | **加密备份与多端同步** | 支持带口令加密的本地备份文件，以及 WebDAV、S3 兼容存储、加密 GitHub 仓库和 Azure Blob 多机同步 |
 | **数据目录迁移** | 支持在 `~/.config/moepie` 和程序旁便携目录 `data/` 间带校验迁移（详见 [docs/data-directory.md](docs/data-directory.md)） |
 | **资料库（Library）** | 统一维护指令、MCP 服务器、Skills 与子代理，按各 Agent 格式写入并在迁移数据目录后自动重连技能符号链接 |
@@ -217,7 +219,7 @@ moepie plugin options model-map '{"mapping": {"fast": "deepseek/deepseek-chat"}}
 
 ```ini
 [moepie]
-Server = https://github.com/lingqiqi5211/moepie/releases/latest/download
+Server = https://github.com/zhumengstarsea/magpie/releases/latest/download
 SigLevel = Optional TrustAll
 ```
 
@@ -225,7 +227,7 @@ Arch Linux ARM（`aarch64`）请改为 `[moepie-aarch64]`：
 
 ```ini
 [moepie-aarch64]
-Server = https://github.com/lingqiqi5211/moepie/releases/latest/download
+Server = https://github.com/zhumengstarsea/magpie/releases/latest/download
 SigLevel = Optional TrustAll
 ```
 
@@ -236,18 +238,18 @@ Arch Linux ARM 请将命令里的 `moepie/` 替换为 `moepie-aarch64/`。
 
 ## Docker
 
-`moepie` 的服务器镜像发布在 `ghcr.io/lingqiqi5211/moepie`，支持 `linux/amd64` 和 `linux/arm64`。正式版镜像带有 `latest`、`0.1` 与 `0.1.N` 标签，需要跟踪 `main` 分支最新提交时可拉取 `edge` 标签。
+`moepie` 的服务器镜像发布在 `ghcr.io/zhumengstarsea/moepie`，支持 `linux/amd64` 和 `linux/arm64`。正式版镜像带有 `latest`、`0.1` 与 `0.1.N` 标签，需要跟踪 `main` 分支最新提交时可拉取 `edge` 标签。
 
 ```sh
 docker run -d --name moepie --restart unless-stopped \
   -p 127.0.0.1:3425:3425 -p 127.0.0.1:3430:3430 \
   -e MAGPIE_WEB_KEY=$(openssl rand -hex 16) \
   -v moepie-config:/config \
-  ghcr.io/lingqiqi5211/moepie:latest web --addr 0.0.0.0:3430 --no-open
+  ghcr.io/zhumengstarsea/moepie:latest web --addr 0.0.0.0:3430 --no-open
 docker logs moepie
 ```
 
-容器内执行 `moepie` 和 `magpie` 指向同一个二进制程序。端口映射、`/config` 数据卷与环境变量说明和上游 [Docker 文档](https://usemagpie.ai/docs/zh/docker)一致，只需把镜像名替换为 `ghcr.io/lingqiqi5211/moepie`。
+容器内执行 `moepie` 和 `magpie` 指向同一个二进制程序。端口映射、`/config` 数据卷与环境变量说明和上游 [Docker 文档](https://usemagpie.ai/docs/zh/docker)一致，只需把镜像名替换为 `ghcr.io/zhumengstarsea/moepie`。
 
 ## 文档
 
@@ -269,12 +271,12 @@ GitHub Releases 分发的正式构建保留了上游的每日匿名使用心跳�
 
 ## 反馈与参与
 
-遇到问题、希望补充模型或想提交改进，欢迎直接在 [lingqiqi5211/moepie](https://github.com/lingqiqi5211/moepie/issues) 提交 Issue 或发起 Pull Request。
+遇到问题、希望补充模型或想提交改进，欢迎直接在 [zhumengstarsea/magpie](https://github.com/zhumengstarsea/magpie/issues) 提交 Issue 或发起 Pull Request。
 
-<a href="https://star-history.com/#lingqiqi5211/moepie&Date">
+<a href="https://star-history.com/#zhumengstarsea/magpie&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lingqiqi5211/moepie&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=lingqiqi5211/moepie&type=Date" width="600" alt="moepie Star History">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=zhumengstarsea/magpie&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=zhumengstarsea/magpie&type=Date" width="600" alt="moepie Star History">
   </picture>
 </a>
 

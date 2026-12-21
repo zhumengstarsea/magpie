@@ -59,7 +59,7 @@ func registerUninstall(exe string) {
 		"Publisher":       Publisher,
 		"InstallLocation": filepath.Dir(exe),
 		"UninstallString": UninstallCommand(exe),
-		"URLInfoAbout":    "https://github.com/lingqiqi5211/moepie",
+		"URLInfoAbout":    "https://github.com/zhumengstarsea/magpie",
 	} {
 		if err := k.SetStringValue(name, v); err != nil {
 			return // the old entry stays until this one is whole

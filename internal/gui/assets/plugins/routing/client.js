@@ -4245,10 +4245,11 @@ function routingPage(part) {
     const meta = [];
     if (r.tries.length > 1) meta.push(t("{n} tries", { n: r.tries.length }));
     const metrics = requestMetrics(r, how);
+    const attempt = tr || r.tries[r.tries.length - 1];
     // all the row says, and its titles
     const title = reqTitle(r, how, tr);
     const sig = JSON.stringify([lang, said, how, title, r.time, r.agent, name, ag?.icon, r.model, r.provider, tagKind(r), r.effort,
-      tr?.effort, tr?.picked, tr?.fixed, tr?.fast, tr?.swapped && tr.done && tryOk(tr) ? [tr.model, tr.served] : 0, tr?.routed && tr.done && tryOk(tr) ? tr.served : 0, tr?.done && tryOk(tr) ? tr.upstream : 0, meta, metrics]);
+      tr?.effort, tr?.picked, tr?.fixed, tr?.fast, attempt?.tier, attempt?.tierKnown, attempt?.tierServed, tr?.swapped && tr.done && tryOk(tr) ? [tr.model, tr.served] : 0, tr?.routed && tr.done && tryOk(tr) ? tr.served : 0, tr?.done && tryOk(tr) ? tr.upstream : 0, meta, metrics]);
     s = { lang, shows, name, icon, said, how, tr, ag, meta, metrics, title, sig };
     rowSaid.set(r, s);
     return s;
@@ -4531,10 +4532,11 @@ function routingPage(part) {
       ef.title = effortNote(r, tr);
       to.append(ef);
     }
-    if (tr?.fast) {
-      // sent in its vendor's fast mode, as the group's member is
-      const ft = el("span", "ef", t("fast"));
-      ft.title = t("Sent in its vendor's fast mode, as the group says");
+    const attempt = tr || r.tries[r.tries.length - 1];
+    // One badge per try. Only fall back to the group flag on legacy traces.
+    if (["priority", "fast", "ultrafast"].includes(attempt?.tier) || (attempt?.fast && !attempt.tier && !attempt.tierKnown && attempt.done)) {
+      const ft = el("span", "ef", attempt.tier === "ultrafast" ? "Ultrafast" : "Fast");
+      ft.title = attempt.tier ? t("Tier sent") + " · " + attempt.tier + (attempt.tierServed ? " / " + t("Tier reported") + " · " + attempt.tierServed : "") : t("Sent in its vendor's fast mode, as the group says");
       to.append(ft);
     }
     if (tr?.swapped && tr.done && tryOk(tr)) to.append(swapTag(tr, true)); // beside the model asked for

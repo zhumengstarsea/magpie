@@ -25,7 +25,9 @@ type wireAt struct {
 	set    bool
 	// tier: the service tier the try's request went out at, whichever
 	// path sent it (noteWireTier)
-	tier string
+	tier                             string
+	accountPriority, refusedPriority bool
+	onTier                           func(string) // publish the outgoing tier while the stream is live
 }
 
 type wireAtKey struct{}

@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/lingqiqi5211/moepie"><img src="site/public/img/icon-256.png" width="112" alt="moepie"></a>
+<a href="https://github.com/zhumengstarsea/magpie"><img src="site/public/img/icon-256.png" width="112" alt="moepie"></a>
 
 # moepie
 
@@ -11,10 +11,10 @@ Switch models from the menu bar, desktop window, terminal TUI, or browser.<br>
 One local gateway serves every agent and automatically moves to your next account when a quota runs out.<br>
 A maintained fork of [yetone/magpie](https://github.com/yetone/magpie) with Cat-Pie branding, a portable data directory, traffic breakdown analytics, and built-in sponsor promotions turned off by default.
 
-[![Release](https://img.shields.io/github/v/release/lingqiqi5211/moepie?label=release&color=111111)](https://github.com/lingqiqi5211/moepie/releases/latest) [![Stars](https://img.shields.io/github/stars/lingqiqi5211/moepie?style=flat&color=111111)](https://github.com/lingqiqi5211/moepie/stargazers) [![Docker](https://img.shields.io/badge/Docker-ghcr.io-2496ED?logo=docker&logoColor=white)](#docker) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)<br>
+[![Release](https://img.shields.io/github/v/release/zhumengstarsea/magpie?label=release&color=111111)](https://github.com/zhumengstarsea/magpie/releases/latest) [![Stars](https://img.shields.io/github/stars/zhumengstarsea/magpie?style=flat&color=111111)](https://github.com/zhumengstarsea/magpie/stargazers) [![Docker](https://img.shields.io/badge/Docker-ghcr.io-2496ED?logo=docker&logoColor=white)](#docker) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)<br>
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white) ![Linux](https://img.shields.io/badge/Linux-FCC624?logo=linux&logoColor=black) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![Termux](https://img.shields.io/badge/Termux-000000?logo=android&logoColor=white)
 
-**[Releases](https://github.com/lingqiqi5211/moepie/releases/latest)** &nbsp;·&nbsp; **[What's different](#whats-different-in-moepie)** &nbsp;·&nbsp; **[Quick start](#quick-start)** &nbsp;·&nbsp; **[Fork notes](docs/fork.md)** &nbsp;·&nbsp; **[Reference](docs/reference.md)** &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
+**[Releases](https://github.com/zhumengstarsea/magpie/releases/latest)** &nbsp;·&nbsp; **[What's different](#whats-different-in-moepie)** &nbsp;·&nbsp; **[Quick start](#quick-start)** &nbsp;·&nbsp; **[Fork notes](docs/fork.md)** &nbsp;·&nbsp; **[Reference](docs/reference.md)** &nbsp;·&nbsp; **English** · [简体中文](README.zh-CN.md)
 
 <br>
 
@@ -24,6 +24,8 @@ A maintained fork of [yetone/magpie](https://github.com/yetone/magpie) with Cat-
 </picture>
 
 </div>
+
+This [Moepie](https://github.com/lingqiqi5211/moepie) fork lets each Codex account follow the client or turn Fast on or off. Install this fork manually once to receive future updates from this repository.
 
 <br>
 
@@ -49,7 +51,7 @@ Runs on macOS, Windows, and Linux (menu bar, desktop window, TUI, web UI, and CL
 | **Usage & traffic analytics** | Unified Overview & Requests KPI strip, First-token (TTFT) trend, **Traffic** stacked chart (`↑ up · ↓ down`), live gateway rate, and clickable **Sent upstream** breakdown (Conversation, Tool definitions, System prompt, Images, Not measured). |
 | **Portable data directory** | Switch between `~/.config/moepie` and portable `data/` beside the executable in **Settings → General → Data directory** with SHA-256 verified transactional moves, automatic migration from legacy `~/.config/magpie`, and automatic skill symlink relinking ([docs/data-directory.md](docs/data-directory.md)). |
 | **Cross-agent search & extras** | Full-text session search across agents (`moepie sessions search` & local MCP), timed account/key pause, Azure Blob sync, GPU selection for local Privacy Filter, OpenCode Go/Zen support, and Antigravity ACP direct mode. |
-| **Packaging & self-updates** | Built-in updater fetches releases and `SHA256SUMS` from `lingqiqi5211/moepie`, alongside official Arch Linux pacman repositories (`[moepie]` / `[moepie-aarch64]`) and multi-arch Docker images (`ghcr.io/lingqiqi5211/moepie`). |
+| **Packaging & self-updates** | Built-in updater fetches releases and `SHA256SUMS` from `zhumengstarsea/magpie`, alongside official Arch Linux pacman repositories (`[moepie]` / `[moepie-aarch64]`) and multi-arch Docker images (`ghcr.io/zhumengstarsea/moepie`). |
 
 To keep existing tooling and community plugins working without friction, `moepie` intentionally preserves upstream protocol compatibility: the local gateway still listens on `127.0.0.1:3425`, `OPENAI_API_KEY=magpie` / `/v1/magpie/...` routes, `MAGPIE_*` environment variables, `magpie://` import links, and `@magpie-community/*` plugins all work as-is. Existing `~/.config/magpie` data is migrated automatically to `~/.config/moepie` on startup.
 
@@ -59,16 +61,16 @@ To keep existing tooling and community plugins working without friction, `moepie
 
 | Method | Targets | How to get it |
 | :-- | :-- | :-- |
-| **GitHub Releases** | macOS, Windows, Linux, Termux | Download desktop builds (`moepie-darwin-<arch>.dmg`, `moepie-windows-<arch>.exe`, `moepie-linux-<arch>`) or terminal-only builds (`moepie-cli-<os>-<arch>`, incl. `android/arm64`) from [Releases](https://github.com/lingqiqi5211/moepie/releases/latest) and verify against `SHA256SUMS`. |
+| **GitHub Releases** | macOS, Windows, Linux, Termux | Download desktop builds (`moepie-darwin-<arch>.dmg`, `moepie-windows-<arch>.exe`, `moepie-linux-<arch>`) or terminal-only builds (`moepie-cli-<os>-<arch>`, incl. `android/arm64`) from [Releases](https://github.com/zhumengstarsea/magpie/releases/latest) and verify against `SHA256SUMS`. |
 | **Arch Linux** | x86_64, ARM64 | Add the `[moepie]` or `[moepie-aarch64]` pacman repository and install `moepie-bin` or `moepie-cli-bin` (see [Arch Linux](#arch-linux)). |
-| **Docker** | Servers, NAS | Run the multi-arch image `ghcr.io/lingqiqi5211/moepie` (see [Docker](#docker)). |
+| **Docker** | Servers, NAS | Run the multi-arch image `ghcr.io/zhumengstarsea/moepie` (see [Docker](#docker)). |
 | **Build from source** | Any platform with Go 1.25+ | Clone this repository and build with `make` (see below). |
 
-> Release builds self-update directly from `lingqiqi5211/moepie` Releases with `SHA256SUMS` verification. macOS builds use ad-hoc signing unless signing secrets are configured, so macOS Gatekeeper may ask you to allow the app under **System Settings → Privacy & Security** on first launch. Because `go.mod` retains the upstream module path, build from source by cloning the repository instead of running `go install`:
+> Release builds self-update directly from `zhumengstarsea/magpie` Releases with `SHA256SUMS` verification. macOS builds use ad-hoc signing unless signing secrets are configured, so macOS Gatekeeper may ask you to allow the app under **System Settings → Privacy & Security** on first launch. Because `go.mod` retains the upstream module path, build from source by cloning the repository instead of running `go install`:
 
 ```sh
-git clone https://github.com/lingqiqi5211/moepie.git
-cd moepie
+git clone https://github.com/zhumengstarsea/magpie.git
+cd magpie
 make build   # desktop app -> ./moepie
 make cli     # terminal-only build (no GTK/WebView) -> ./moepie
 ```
@@ -208,7 +210,7 @@ moepie plugin options model-map '{"mapping": {"fast": "deepseek/deepseek-chat"}}
 | :-- | :-- |
 | **LAN sharing & gateway keys** | Share your gateway on the local network with named keys, per-key token/cost budgets, model/account scopes, short-lived TTL keys, and CI OIDC token exchange |
 | **Remote gateway** | Let a laptop share providers, accounts, and routing groups hosted on another machine while still managing its own local agents |
-| **Docker** | Run `ghcr.io/lingqiqi5211/moepie` on a server or NAS and manage everything over the web UI |
+| **Docker** | Run `ghcr.io/zhumengstarsea/moepie` on a server or NAS and manage everything over the web UI |
 | **Encrypted backup & sync** | Passphrase-sealed backups to a file or multi-machine sync via WebDAV, S3-compatible storage, encrypted GitHub repositories, or Azure Blob Storage |
 | **Data directory** | Move between `~/.config/moepie` and portable `data/` beside the app with verified migration ([docs/data-directory.md](docs/data-directory.md)) |
 | **Library** | Author instructions, MCP servers, skills, and subagents once; `moepie` writes them into each agent's format and automatically relinks managed skill symlinks after a data-directory move |
@@ -220,7 +222,7 @@ Add the `moepie` repository to `/etc/pacman.conf`:
 
 ```ini
 [moepie]
-Server = https://github.com/lingqiqi5211/moepie/releases/latest/download
+Server = https://github.com/zhumengstarsea/magpie/releases/latest/download
 SigLevel = Optional TrustAll
 ```
 
@@ -228,7 +230,7 @@ On Arch Linux ARM (`aarch64`), use `[moepie-aarch64]` instead:
 
 ```ini
 [moepie-aarch64]
-Server = https://github.com/lingqiqi5211/moepie/releases/latest/download
+Server = https://github.com/zhumengstarsea/magpie/releases/latest/download
 SigLevel = Optional TrustAll
 ```
 
@@ -236,18 +238,18 @@ Install the desktop app with `sudo pacman -Syu moepie/moepie-bin`, or the termin
 
 ## Docker
 
-Multi-arch server images (`linux/amd64`, `linux/arm64`) are published to `ghcr.io/lingqiqi5211/moepie`. Tags `latest`, `0.1`, and `0.1.N` track releases; `edge` tracks `main`.
+Multi-arch server images (`linux/amd64`, `linux/arm64`) are published to `ghcr.io/zhumengstarsea/moepie`. Tags `latest`, `0.1`, and `0.1.N` track releases; `edge` tracks `main`.
 
 ```sh
 docker run -d --name moepie --restart unless-stopped \
   -p 127.0.0.1:3425:3425 -p 127.0.0.1:3430:3430 \
   -e MAGPIE_WEB_KEY=$(openssl rand -hex 16) \
   -v moepie-config:/config \
-  ghcr.io/lingqiqi5211/moepie:latest web --addr 0.0.0.0:3430 --no-open
+  ghcr.io/zhumengstarsea/moepie:latest web --addr 0.0.0.0:3430 --no-open
 docker logs moepie
 ```
 
-Inside the container, `moepie` and `magpie` invoke the same binary. Ports, `/config`, and environment variables follow the same layout described in the upstream [Docker guide](https://usemagpie.ai/docs/docker) (substitute `ghcr.io/lingqiqi5211/moepie` as the image).
+Inside the container, `moepie` and `magpie` invoke the same binary. Ports, `/config`, and environment variables follow the same layout described in the upstream [Docker guide](https://usemagpie.ai/docs/docker) (substitute `ghcr.io/zhumengstarsea/moepie` as the image).
 
 ## Documentation
 
@@ -269,12 +271,12 @@ Your prompts, replies, API keys, and subscription credentials go only to the pro
 
 ## Feedback and contributing
 
-Bug reports, feature ideas, and pull requests are welcome on **[lingqiqi5211/moepie](https://github.com/lingqiqi5211/moepie/issues)**.
+Bug reports, feature ideas, and pull requests are welcome on **[zhumengstarsea/magpie](https://github.com/zhumengstarsea/magpie/issues)**.
 
-<a href="https://star-history.com/#lingqiqi5211/moepie&Date">
+<a href="https://star-history.com/#zhumengstarsea/magpie&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lingqiqi5211/moepie&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=lingqiqi5211/moepie&type=Date" width="600" alt="moepie Star History">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=zhumengstarsea/magpie&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=zhumengstarsea/magpie&type=Date" width="600" alt="moepie Star History">
   </picture>
 </a>
 
