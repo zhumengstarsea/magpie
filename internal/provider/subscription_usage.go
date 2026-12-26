@@ -116,8 +116,8 @@ type QuotaWindow struct {
 	Holds *WindowHolds `json:"holds,omitempty"`
 	// HoldsWhy is, where Holds is nil on a window of an account's own card
 	// that runs out and starts again, why its whole isn't told (#2045):
-	// HoldsLow, HoldsNoClock, HoldsBeforeLog, HoldsNoneRouted or
-	// HoldsCredits. Empty where no whole is ever told (a pool, a family,
+	// HoldsLow, HoldsNoClock, HoldsBeforeLog, HoldsNoneRouted,
+	// HoldsCredits or HoldsOutside. Empty where no whole is ever told (a pool, a family,
 	// money aside, another magpie's card).
 	HoldsWhy string `json:"holdsWhy,omitempty"`
 	// Routed is what magpie actually routed through the account in this
@@ -363,9 +363,12 @@ func SubscriptionUsage(ctx context.Context) []SubscriptionQuota {
 		}
 	}
 	c.Lock()
-	out := visibleQuotas(c.data)
+	data := c.data // replaced whole, never changed in place
 	c.Unlock()
-	return withDailyCredits(out, time.Now())
+	// not under the cache's lock: this may read the accounts, waiting for
+	// loginsMu, and an account switch holds that one while it empties this
+	// cache. Each then waited for the other, and every request with them.
+	return withDailyCredits(visibleQuotas(data), time.Now())
 }
 
 // SubscriptionUsageReading says a read of the accounts' usage is under way:

@@ -18,6 +18,8 @@ if (mode === "panel" && !document.body.classList.contains("linux")) $("header.to
 // `magpie web`: the page in a browser tab, with no window of the app's
 // around it — it opens links itself, and what is the desktop's is left out
 const web = !!window.bootPrefs?.web;
+// magpie web seen from another computer: localhost is the viewer's (curtinp118)
+const remotePage = web && !/^(localhost|127(\.\d+){3}|\[::1\]|::1)$/i.test(location.hostname);
 // layout.js applies the mode and platform before the header can paint.
 // Gateway mode (gatewaymode.go): magpie web on a server that is only the
 // gateway for other computers' agents leaves out this computer's agents'
@@ -12136,6 +12138,7 @@ async function startSignIn(agent, risky, site, o = {}) {
     renderProviders();
     return;
   }
+  if (agent === "codex" && !site && remotePage) site = "device";
   // one on more than one site says which first
   if (subOf(agent)?.sites && !site) {
     signing = { agent, state: "site", forUser: o.user, picked: o.proxy };
@@ -12166,12 +12169,8 @@ async function startSignIn(agent, risky, site, o = {}) {
   }
 }
 
-// openSignInPage opens a sign-in's page for the window. In a browser tab
-// (magpie web: a server, Docker) that's a new tab the viewer's browser may
-// block, as it was asked for after the sign-in started, not on the click:
-// then it says so, and the page opens from Open again, a click
-// (treeMan on Discord). A tab opened without noopener is the one way to
-// learn it was blocked, so the page it opens is cut from this one at once.
+// openSignInPage: in magpie web a new tab the browser may block, then Open
+// again (treeMan); no noopener, the one way to learn it, cut at once.
 const openBlocked = "\u0000blocked";
 function openSignInPage(url) {
   if (!web) return api("open", { url });
@@ -12205,9 +12204,7 @@ async function followSignIn(id) {
   }
 }
 
-// signingKept: what a sign-in under way keeps across its updates, for Try
-// again and a proxy picked for it — its site and way, the account signed
-// in to again, the proxy picked
+// signingKept: a sign-in's site, way, account and proxy across updates
 function signingKept() {
   return { site: signing.site, method: signing.method, inputs: signing.inputs, forUser: signing.forUser, picked: signing.picked, askProxy: signing.askProxy, customProxy: signing.customProxy, openError: signing.openError, linkOnly: signing.linkOnly };
 }
@@ -12242,9 +12239,8 @@ async function signedIn(st) {
   setTimeout(() => { justAdded = ""; }, 2000);
 }
 
-// startPluginSignIn: a plugin's provider signed in to as OpenCode's
-// `auth login` does — the way to sign in, the questions that way asks,
-// then the browser (and the code its page shows, pasted back) or a key.
+// startPluginSignIn: as OpenCode's `auth login`: way, questions, then the
+// browser (its code pasted back) or a key.
 async function startPluginSignIn(sub, method, inputs = {}, o = {}) {
   const ms = sub.plugin.methods || [];
   if (!ms.length) {
@@ -12393,9 +12389,7 @@ function renderPluginAsk(sub) {
   return box;
 }
 
-// renderStepPlan: a StepFun provider's platform sign-in, which the user
-// makes in their own browser and brings here with magpie's bookmarklet,
-// kept for the provider id alone: two on one site can be two accounts
+// renderStepPlan: StepFun's platform sign-in by bookmarklet, per provider id
 function renderStepPlan(sp, id) {
   const box = el("div", "stepplan");
   if (sp.signedIn) {
@@ -12458,11 +12452,8 @@ function cancelSignIn() {
   renderProviders();
 }
 
-// A sign-in goes through the proxy its account's requests will go through,
-// so the vendor sees the account come from one place (#1663,
-// demystify0137): the sheet says which, and another can be picked, which
-// starts it again through that one and is kept as the account's proxy.
-// proxyShown is a proxy's address without the name and password in it.
+// A sign-in goes through its account's proxy (#1663); another can be
+// picked. proxyShown hides the name and password.
 function proxyShown(u) {
   return String(u || "").replace(/^([a-z][a-z0-9+.-]*:\/\/)[^@/]*@/i, "$1");
 }
@@ -12479,11 +12470,8 @@ function signInThrough(sub, v) {
   startPluginSignIn(sub, f?.method, f?.inputs || {}, o);
 }
 
-// signInProxyChoices: the proxies a sign-in can go through — the global
-// one, none, the subscription's, the ones its other accounts go through,
-// or one typed in. The global one is left out while the subscription has
-// a proxy of its own and other accounts: an account can't be kept on the
-// global proxy then.
+// signInProxyChoices: global, none, the subscription's, its accounts', or
+// typed; no global while the subscription has its own and accounts.
 function signInProxyChoices(sub) {
   const p = providers?.providers?.find((x) => x.account?.agent === sub.agent);
   const own = (p?.proxy || "").trim();
@@ -12554,9 +12542,7 @@ function signInProxyForm(sub) {
   return form;
 }
 
-// A Copilot account on GitHub Enterprise Cloud with data residency signs in
-// at its enterprise's <name>.ghe.com, not github.com (#723): the device
-// code's panel offers that, and the host is asked in place of the code.
+// A Copilot account with data residency signs in at <name>.ghe.com (#723).
 const GHE_HOST = /^(https?:\/\/)?[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.ghe\.com\/?$/i;
 
 // copilotHostSwitch: the link from a Copilot sign-in to the other place it
@@ -12584,10 +12570,8 @@ async function signAsk(flow) {
 }
 const startClaudeToken = () => signAsk({ agent: "claude", state: "token", token: "" });
 
-// dropSigningIn: the editor of provider id closing (Cancel, Save, Remove)
-// leaves no sign-in of its account waiting behind it, to come back with the
-// editor (#526: 无论我点击底部的移除、取消、保存都没办法); an import being
-// read is left to finish.
+// dropSigningIn: an editor closing leaves no sign-in waiting (#526); an
+// import being read finishes.
 function dropSigningIn(id) {
   const p = typeof id === "string" && providers?.providers?.find((x) => x.id === id);
   if (!p?.account || !signing || signing.agent !== p.account.agent || signing.state === "importing") return;
@@ -12597,6 +12581,14 @@ function dropSigningIn(id) {
 
 // renderSigning: where a sign-in stands, in place of the button that
 // started it — waiting on the browser, or what went wrong.
+// ChatGPT's other way in: the browser's, or a code on its device page (codex_device_signin.go)
+function codexWay(sub, device, o) {
+  const b = el("button", "link codex-way", device ? t("Sign in in the browser instead") : t("Sign in with a code instead"));
+  b.dataset.way = device ? "browser" : "device";
+  if (!device) b.title = t("For magpie on a server or in Docker: enter a code on ChatGPT's page, with no address to copy back");
+  b.onclick = () => startSignIn(sub.agent, true, b.dataset.way, o);
+  return b;
+}
 function renderSigning(sub) {
   const box = el("div", "signing" + (signing.state === "failed" ? " failed" : ""));
   const tt = el("span", "tt");
@@ -12670,6 +12662,7 @@ function renderSigning(sub) {
     const acts = el("span", "acts");
     const ghe = copilotHostSwitch(sub);
     if (ghe) acts.append(ghe);
+    if (sub.agent === "codex" && !sub.plugin && signing.site === "device") acts.append(codexWay(sub, true, o));
     acts.append(signInProxyLink(sub));
     tt.append(acts);
     if (signing.askProxy) tt.append(signInProxyForm(sub));
@@ -12693,6 +12686,7 @@ function renderSigning(sub) {
       : signing.openError ? t("magpie couldn't open your browser: {error}. Open the sign-in link below in a browser yourself.", { error: signing.openError })
       : sub.plugin ? (signing.instructions || (signing.pasteCode ? t("magpie opened the sign-in page. Paste the code it shows below.") : t("magpie opened the sign-in page. The account shows up here as soon as you're done.")))
       : signing.pasteCode ? t("magpie opened the sign-in page. Paste the code it shows below.")
+      : signing.code && sub.agent === "codex" ? t("magpie opened ChatGPT's device page. Enter this code there; the account shows up here as soon as you're done.")
       : signing.code && sub.agent === "factory" ? t("magpie opened Factory's sign-in page. Check it shows this code and confirm it; the account shows up here as soon as you're done.")
       : signing.code ? t("magpie opened GitHub's device page. Enter this code there; the account shows up here as soon as you're done.") : t("magpie opened the sign-in page. The account shows up here as soon as you're done.")));
   if (signing.code) {
@@ -12816,6 +12810,8 @@ function renderSigning(sub) {
     };
     acts.append(other);
   }
+  if (sub.agent === "codex" && !sub.plugin && signing.state === "waiting")
+    (tt.querySelector(".acts") || tt.appendChild(el("span", "acts"))).append(codexWay(sub, signing.site === "device", { user: signing.forUser, proxy: signing.picked }));
   if (sub.importable) {
     // an account another tool is signed in to comes in from its file
     const imp = el("button", "link", importSay(sub.agent).instead || t("Import from a file instead…"));
@@ -13251,6 +13247,7 @@ function renderAccounts(a, p) {
   if (signing?.agent === a.agent) list.append(renderSigning(sub));
   else {
     list.append(addRow(t(sub.single && sub.plugin ? "Sign in again" : sub.single ? "Sign in to another {name} account" : "Add another {name} account", { name: sub.name }), () => startSignIn(a.agent)));
+    if (cx && !sub.plugin) list.append(addRow(t("Sign in with a device code"), () => startSignIn(a.agent, false, "device")));
     // TEMPORARY: agy 1.5.29 and older (agy_legacy_signin.go)
     if (a.agent === "antigravity") { const [l, c] = tick(t("Also sign in for agy 1.5.29 and older"), !!providers?.agyLegacy); c.onchange = () => accountAction("signin/agylegacy", { on: c.checked }, t("Saved")); list.append(el("div", "pool-ends", l)); }
     if (sub.importable) {
@@ -14893,6 +14890,23 @@ function hoverFocus(b) {
   b.onmouseenter = (e) => { if (e.screenX + "," + e.screenY !== pointerAt) b.focus(NO_SCROLL); };
 }
 let protoMenu = null;
+// Touch menus leave the keyboard down and survive its height-only resize.
+function bindMenu(box, anchor, keys, { search, live, done } = {}) {
+  const touch = matchMedia("(pointer: coarse)").matches, width = innerWidth;
+  const resize = () => { if (!touch || innerWidth !== width) closeProtoMenu(); };
+  const outside = (e) => { if (!box.contains(e.target) && !anchor.contains(e.target)) closeProtoMenu(); };
+  // A live pick can wrap the heading or shrink the list and clamp the scroll.
+  const scroll = (e) => {
+    if (live && performance.now() >= purposeUntil) return;
+    if (scrollCloses(box, e)) closeProtoMenu();
+  };
+  protoMenu = { box, anchor, outside, keys, scroll, resize, done };
+  document.addEventListener("mousedown", outside, true);
+  document.addEventListener("keydown", keys, true);
+  document.addEventListener("scroll", scroll, true);
+  addEventListener("resize", resize);
+  if (search && !touch) search.focus(NO_SCROLL);
+}
 function closeProtoMenu() {
   if (!protoMenu) return;
   protoMenu.anchor.classList.remove("open");
@@ -14901,20 +14915,14 @@ function closeProtoMenu() {
   document.removeEventListener("mousedown", protoMenu.outside, true);
   document.removeEventListener("keydown", protoMenu.keys, true);
   document.removeEventListener("scroll", protoMenu.scroll, true);
-  removeEventListener("resize", closeProtoMenu);
+  removeEventListener("resize", protoMenu.resize);
   const done = protoMenu.done;
   protoMenu = null;
   done?.();
 }
-// scrollCloses says whether a scroll closes the app menu in box: one of the
-// reader's outside it does. A view scrolled by anything else (code, the
-// browser bringing what was clicked into sight, a scroll whose event comes
-// in the frame after the click) is put back by the click guard, which holds
-// the menu's anchor where it was, so the menu stays beside it. So is the
-// guard's own scroll that brings the clicked anchor back into sight before
-// the menu opens (guardUntil). At phone width a menu low on a page opened
-// shut again at once: the Gateway page's Connect address in magpie web,
-// whose header takes two rows.
+// A scroll inside the menu or a click guard restoring the anchor must leave
+// it open. On phones even the browser bringing a low anchor into view can
+// otherwise close the menu on the frame after the tap.
 function scrollCloses(box, e) {
   if (box.contains(e.target)) return false;
   // a box scrolling its own text (a long one goes back to its start as it
@@ -15010,13 +15018,6 @@ function openProtoMenu(anchor, opts, value, choose, head = "Protocol this key sp
   placeMenu(box, anchor, align);
   anchor.classList.add("open");
   if (anchor.hasAttribute("aria-expanded")) anchor.setAttribute("aria-expanded", "true");
-  const outside = (e) => { if (!box.contains(e.target) && !anchor.contains(e.target)) closeProtoMenu(); };
-  // A live pick can shrink the list or wrap its heading and clamp the scroll.
-  // Only the reader's scroll dismisses it; the click guard holds its anchor.
-  const scroll = (e) => {
-    if (box.contains(e.target) || live && performance.now() >= purposeUntil) return;
-    if (scrollCloses(box, e)) closeProtoMenu();
-  };
   const keys = (e) => {
     const shown = filter ? items.filter((b) => !b.hidden) : items;
     const i = shown.indexOf(document.activeElement);
@@ -15033,16 +15034,12 @@ function openProtoMenu(anchor, opts, value, choose, head = "Protocol this key sp
       shown[e.key === "Home" ? 0 : shown.length - 1]?.focus();
     }
   };
-  document.addEventListener("mousedown", outside, true);
-  document.addEventListener("keydown", keys, true);
-  document.addEventListener("scroll", scroll, true);
-  addEventListener("resize", closeProtoMenu);
   const done = multi && !live && !go ? () => {
     if (picked.length === value.length && picked.every((v) => value.includes(v))) return;
     choose(opts.map((o) => o.v).filter((v) => picked.includes(v)));
   } : null;
-  protoMenu = { box, anchor, outside, keys, scroll, done };
-  (filter || items.find((b) => b.classList.contains("on")) || items[0]).focus(NO_SCROLL);
+  bindMenu(box, anchor, keys, { search: filter, live, done });
+  if (!filter) (items.find((b) => b.classList.contains("on")) || items[0]).focus(NO_SCROLL);
 }
 
 // keyPill is a key provider's row badge: the key in use, or how many are.
@@ -18191,7 +18188,8 @@ function familyQuota(sub) {
 // holdsLine: a window's whole, reckoned from the calls seen for the account
 // since it began (or from an in-window delta) over the share used
 // (WindowHolds), and in its tooltip how, and why it reads low if the account
-// is used elsewhere too.
+// is used elsewhere too. Use elsewhere that its readings show is left out of
+// it (outside), and said so.
 function holdsLine(h) {
   const cost = (c) => fmtCost({ cost: c });
   const line = el("span", "quota-holds");
@@ -18199,6 +18197,7 @@ function holdsLine(h) {
   line.append(el("span", "", t("Whole ≈ {n} tokens", { n: fmtN(h.tokens) }) + (priced ? " ·" : "")));
   if (priced) line.append(" ", el("span", "", "≈ " + cost(h.cost)));
   if (h.delta) line.append(" ", el("span", "quota-holds-delta", t("delta est.")));
+  if (h.outside > 0) line.append(" ", el("span", "quota-holds-delta", h.low ? t("use elsewhere left out, may read low") : t("use elsewhere left out")));
   const hr = h.routed || {};
   const directNote = hr.directCalls > 0 ? t(" (incl. {n} direct)", { n: hr.directCalls }) : "";
   line.title = [
@@ -18207,7 +18206,10 @@ function holdsLine(h) {
     h.delta
       ? t("Delta-estimated from {tokens} tokens in {calls} calls over a {used} increase since {since}", { tokens: fmtN(hr.tokens || 0), calls: hr.calls || 0, used: Math.round(h.used) + "%", since: quotaCycleDate(Date.parse(h.since)) }) + directNote
       : t("Reckoned from what magpie routed through this account in this window: {tokens} tokens in {calls} calls, {cache} cache reads, over the {used} the vendor says is used", { tokens: fmtN(hr.tokens || 0), calls: hr.calls || 0, cache: fmtN(hr.cacheRead || 0), used: Math.round(h.used) + "%" }) + directNote,
-    t("Only magpie's calls are counted: if this account is also used elsewhere, this reads low"),
+    ...(h.outside > 0 ? [
+      t("This account is used elsewhere too: about {n}% of what is used of this window went through here, and the whole is reckoned from that part alone", { n: Math.round(100 * (1 - h.outside / h.used)) }),
+      h.low ? t("It may have been used elsewhere at the same time as here too, so the whole may be larger than this") : t("Where it is used here and elsewhere at the same time, this still reads low"),
+    ] : [t("Only magpie's calls are counted: if this account is also used elsewhere, this reads low")]),
     t("A heavier model fills a window sooner: this holds for the models used so far"),
   ].join("\n");
   return line;
@@ -18239,12 +18241,15 @@ const holdsWhy = {
   log: () => t("It began before magpie's request log, so some of its calls weren't seen"),
   none: () => t("magpie hasn't routed a call through this account in it yet"),
   credits: () => t("A call in it may have been paid from credits or extra usage, not from the window"),
+  outside: () => t("This account is used elsewhere too, and too little of this window was used here alone to go by"),
 };
 // holdsUnknownLine: a window whose whole the server couldn't reckon
 // (#2045): "not enough data", muted, and why in its tooltip, where it said
-// nothing before and a reader couldn't tell a gap from a fault.
+// nothing before and a reader couldn't tell a gap from a fault. An account
+// used elsewhere too says that in the line itself: more calls here alone
+// don't mend it.
 function holdsUnknownLine(why) {
-  const line = el("span", "quota-holds-why", t("Whole: not enough data"));
+  const line = el("span", "quota-holds-why", why === "outside" ? t("Whole: also used elsewhere, not enough data") : t("Whole: not enough data"));
   line.title = t("The whole window can't be estimated from magpie's calls yet") + "\n" + holdsWhy[why]();
   return line;
 }
@@ -18374,7 +18379,7 @@ function quotaWindows(sub) {
       // a past cycle's whole is reckoned at its own last reading (#2009)
       if (sub.history) line.title = t("Estimated from the window that began {start}, read {at}", { start: quotaCycleDate(Date.parse(w.holds.since)), at: quotaCycleDate(w.recordedAt) }) + "\n" + line.title;
       r.append(line);
-    } else if (whole && !(w.routed?.calls > 0) && w.holdsWhy && holdsWhy[w.holdsWhy]) {
+    } else if (whole && (!(w.routed?.calls > 0) || w.holdsWhy === "outside") && w.holdsWhy && holdsWhy[w.holdsWhy]) {
       // and where it can't be told, so, and why in its tooltip (#2045)
       if (!r) quota.append(r = el("div", "quota-reset"));
       r.append(holdsUnknownLine(w.holdsWhy));
@@ -18905,8 +18910,6 @@ function openSessCombo(anchor, all, opts, value, choose, head) {
   document.body.append(box);
   placeMenu(box, anchor);
   anchor.classList.add("open");
-  const outside = (e) => { if (!box.contains(e.target) && !anchor.contains(e.target)) closeProtoMenu(); };
-  const scroll = (e) => { if (scrollCloses(box, e)) closeProtoMenu(); };
   const keys = (e) => {
     const live = items.filter((b) => !b.disabled), i = live.indexOf(document.activeElement);
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeProtoMenu(); anchor.focus(); }
@@ -18923,12 +18926,7 @@ function openSessCombo(anchor, all, opts, value, choose, head) {
       q.focus(NO_SCROLL);
     }
   };
-  document.addEventListener("mousedown", outside, true);
-  document.addEventListener("keydown", keys, true);
-  document.addEventListener("scroll", scroll, true);
-  addEventListener("resize", closeProtoMenu);
-  protoMenu = { box, anchor, outside, keys, scroll };
-  q.focus(NO_SCROLL);
+  bindMenu(box, anchor, keys, { search: q });
 }
 
 const THEMES = [["system", "System"], ["light", "Light"], ["dark", "Dark"]];
@@ -24239,26 +24237,36 @@ window.noteAccounts = noteAccounts;
   // one to hide
   function names() {
     const all = new Set(accountNames), not = new Set(NOT_ACCOUNTS);
+    const add = (u) => {
+      u = String(u || "").trim();
+      if (!u) return;
+      all.add(u);
+      for (const s of u.split(" · ")) all.add(s.trim());
+    };
     for (const p of providers?.providers || []) {
-      for (const n of [p.id, p.name, p.account?.agentName, p.account?.agent]) if (n) not.add(String(n).toLowerCase());
-      if (p.account) { all.add((p.account.user || "").trim()); for (const l of p.account.logins || []) all.add((l.user || "").trim()); }
+      for (const n of [p.id, p.name, p.account?.agentName, p.account?.agent, p.account?.plan]) if (n) not.add(String(n).toLowerCase());
+      if (p.account) {
+        add(p.account.user);
+        for (const l of p.account.logins || []) {
+          if (l.plan) not.add(String(l.plan).toLowerCase());
+          add(l.user);
+        }
+      }
       // a plugin's name for one (#4416), not the user's (#3656)
-      for (const n of Object.values(p.accountUsers || {})) all.add(String(n).trim());
+      for (const n of Object.values(p.accountUsers || {})) add(n);
     }
     // a plugin's provider, signed in or not, is a provider too: its name
     // on the Plugins page and the add sheet is no account (lileo0668)
     for (const p of providers?.plugins || []) for (const n of [p.id, p.pid, p.name]) if (n) not.add(String(n).toLowerCase());
     for (const q of quotas || []) {
       for (const n of [q.provider, q.name, q.plan]) if (n) not.add(String(n).toLowerCase());
-      const u = (q.user || "").trim();
-      all.add(u);
-      for (const s of u.split(" · ")) all.add(s.trim());
+      add(q.user);
       if (q.alias && !q.named && q.alias !== q.seat) all.add(q.alias.trim());
     }
     for (const a of state?.agents || []) for (const n of [a.id, a.name]) if (n) not.add(String(n).toLowerCase());
     return [...all].filter((n) => n.length >= 2 && !IS_EMAIL.test(n) && !not.has(n.toLowerCase().replace(/ \(\d+\)$/, ""))).sort((a, b) => b.length - a.length);
   }
-  let findKey = null, find = EMAIL;
+  let findKey = null, find = EMAIL, whole = null; // whole: the findKey the whole page was last masked by
   // finder is the pattern of everything to hide now: an address, or a name
   function finder() {
     const ns = names(), key = ns.join("\n");
@@ -24278,13 +24286,34 @@ window.noteAccounts = noteAccounts;
   const joined = (s, i, step) => WORD.test(s[i] || "") || (JOIN.test(s[i] || "") && WORD.test(s[i + step] || ""));
   // accounts shown while the rest stay hidden (yogurt36), this page's
   // only: the window and the tray panel are pages of their own, so one
-  // shown in either never shows in the other; kept by provider
-  // (outloudvi: one address on two services showed on both)
+  // shown in either never shows in the other; kept by provider and exact
+  // account (outloudvi: one address on two services showed on both; two
+  // accounts sharing an email or a workspace suffix stay independent)
   const shown = new Set(), low = (x) => String(x).trim().toLowerCase(), sk = (p, k) => p + "\n" + low(k);
-  // by an eye, its provider's only; elsewhere, shown under any
+  const seg = (s) => String(s || "").split(" · ").map((x) => x.trim());
+  const exactKin = (u, pid) => {
+    const k = [u];
+    for (const p of providers?.providers || []) if (p.id === pid) for (const m of [p.accountNames, p.accountUsers]) for (const [a, n] of Object.entries(m || {})) if (a === low(u) || n === u) k.push(a, n);
+    for (const q of quotas || []) if (q.provider === pid && (q.user === u || q.alias === u)) k.push(q.user, q.alias);
+    return [...new Set(k.filter(Boolean).map((x) => sk(pid, x)))];
+  };
+  const eyeOn = (p, u) => exactKin(u, p).some((k) => shown.has(k));
+  const rowHas = (k, p, u) => {
+    const lk = low(k);
+    for (const id of exactKin(u, p)) {
+      const raw = id.slice(p.length + 1);
+      if (raw === lk || seg(raw).includes(lk)) return true;
+    }
+    return false;
+  };
+  // by an eye, that exact account's row only; elsewhere, full shown accounts
   const isShown = (k, e) => {
     if (!shown.size) return false;
-    for (; e && e !== document.body; e = e.parentElement) { const b = e.querySelector?.(":scope>.acct-eye,:scope>*>.acct-eye"); if (b?._p) return shown.has(sk(b._p, k)); }
+    for (; e && e !== document.body; e = e.parentElement) {
+      const bs = e.querySelectorAll?.(":scope>.acct-eye,:scope>*>.acct-eye");
+      if (bs?.length === 1 && bs[0]._p) return eyeOn(bs[0]._p, bs[0]._u) && rowHas(k, bs[0]._p, bs[0]._u);
+      if (bs?.length > 1) break;
+    }
     return [...shown].some((s) => s.endsWith("\n" + low(k)));
   };
   function* hits(s, re, at) {
@@ -24372,6 +24401,9 @@ window.noteAccounts = noteAccounts;
     // each tick of Routing's live view
     const watch = new MutationObserver((recs) => {
       if (!masked) return;
+      // a name learnt since may stand where nothing was redrawn too
+      finder();
+      if (findKey !== whole) return page(true);
       watch.disconnect();
       const roots = new Set();
       for (const r of recs) {
@@ -24385,7 +24417,7 @@ window.noteAccounts = noteAccounts;
       masked = on;
       view.classList.toggle("masked", on);
       // a name learnt since it was masked: hidden afresh
-      if (on) { watch.disconnect(); unmask(); mask(); watch.observe(view, OBS); }
+      if (on) { watch.disconnect(); unmask(); mask(); whole = findKey; watch.observe(view, OBS); }
       else { watch.disconnect(); unmask(); }
     };
   })();
@@ -24414,15 +24446,8 @@ window.noteAccounts = noteAccounts;
     clearTimeout(btn._t);
     btn._t = setTimeout(() => document.body.classList.remove("masking"), 450);
   };
-  const seg = (s) => String(s || "").split(" · ").map((x) => x.trim());
-  const kin = (u, pid) => {
-    const k = [u, ...seg(u)];
-    for (const p of providers?.providers || []) if (p.id === pid) for (const m of [p.accountNames, p.accountUsers]) for (const [a, n] of Object.entries(m || {})) if (a === low(u) || n === u) k.push(a, n);
-    for (const q of quotas || []) if (q.provider === pid && (q.user === u || q.alias === u)) k.push(q.user, q.alias, ...seg(q.user));
-    return k.filter(Boolean).map((x) => sk(pid, x));
-  };
   const paintEye = (b) => {
-    const on = shown.has(sk(b._p, b._u));
+    const on = eyeOn(b._p, b._u);
     b.setAttribute("aria-pressed", on);
     b.title = t(on ? "Hide this account" : "Show this account");
     b.querySelector("path").setAttribute("d", on ? EYE : EYE_OFF);
@@ -24443,8 +24468,8 @@ window.noteAccounts = noteAccounts;
       paintEye(b);
       b.onclick = (e) => {
         e.stopPropagation();
-        const on = !shown.has(sk(p, u));
-        for (const k of kin(u, p)) on ? shown.add(k) : shown.delete(k);
+        const on = !eyeOn(p, u);
+        for (const k of exactKin(u, p)) on ? shown.add(k) : shown.delete(k);
         redraw();
       };
       return b;
@@ -24456,8 +24481,15 @@ window.noteAccounts = noteAccounts;
     // all: personal data masked from now, so every page's switch too
     set: (on, all) => { for (const s of all ? sw : [sw[0]]) setMasked(s, on); },
     follow: (personal) => { for (const s of sw) if (s.c === null && personal !== s.on) setMasked(s, personal, true); },
-    // another page in sight: its own switch
-    page: () => { if (cur().on !== masked) page(cur().on); },
+    // another page in sight: its own switch, and re-mask if new names arrived
+    page: () => {
+      const want = cur().on;
+      if (want !== masked) page(want);
+      else if (want) {
+        finder();
+        if (findKey !== whole) page(true);
+      }
+    },
   };
   // turned in the window: the tray panel (or another window) follows
   window.addEventListener("storage", (e) => {

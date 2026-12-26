@@ -671,7 +671,8 @@ jobs:
   # because the tag publish creates starts no workflow of its own.
   docker:
     needs: [prepare, publish]
-    if: inputs.publish
+    # A successful native macOS build skips mac-fallback, an indirect dependency.
+    if: "!cancelled() && inputs.publish && needs.prepare.result == 'success' && needs.publish.result == 'success'"
     permissions:
       contents: read
       packages: write
