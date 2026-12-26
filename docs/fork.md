@@ -104,7 +104,7 @@ and test compilation, tests declared in Darwin test files, process-tree and
 file/update/session/cache checks, and building and starting the app with
 `--version`. This catches native integration failures without repeating the
 full gateway suite and race detector on every push. The smoke job has a
-20-minute execution limit; runner queue time is outside that limit. It does
+30-minute execution limit; runner queue time is outside that limit. It does
 not prove full macOS business-suite or race coverage. For that, run Test
 manually with `full_macos` enabled; the full suite and race detector share one
 Mac runner in a separate workflow queue.
@@ -145,9 +145,21 @@ checksums cover the 19 builds only: a database is generated from them in the
 same run and carries no signature, so a checksum beside it adds nothing.
 
 Signing is optional. Without `MAC_CERTIFICATE_P12` the mac build is ad-hoc
-signed and not notarised; without `DEEPSEEK_API_KEY` the notes stay English
-and use the commit list. Set the repository variable `RELEASE_NOTES_MODEL` to
-change the default `deepseek-chat` model. See the workflow for signing secrets.
+signed and not notarised.
+
+Release notes follow moepie's English and Chinese sections. The previous
+build is selected by its moepie assets and commit on the first-parent chain.
+For a normal merge, the workflow collects notes from the merged
+`lingqiqi5211/moepie` releases and writes this repository's install links and
+build SHA. It ignores legacy Magpie releases, even if tags overlap.
+
+For local changes or missing translations, use `GOOGLE_AI_API_KEY`, then
+`ZHIPU_API_KEY`, then the optional upstream `DEEPSEEK_API_KEY` (with
+`RELEASE_NOTES_MODEL`), or supply the complete bilingual Markdown via the
+`notes` dispatch input. Use paired `## Features`, `## Bug Fixes`, and
+`## Improvements` sections, then `<!-- lang:zh -->` and `## 功能`,
+`## 错误修复`, and `## 改进`. Omit empty categories and installation text.
+Missing or invalid translations stop publication before a tag is created.
 
 ### The Arch packages
 

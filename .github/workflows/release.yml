@@ -15,6 +15,9 @@ on:
         description: 'Publish after checks (off builds artifacts only)'
         type: boolean
         default: false
+      notes:
+        description: 'Optional bilingual moepie notes (English, <!-- lang:zh -->, Chinese). Omit installation sections.'
+        type: string
       mac_runner:
         description: 'macOS build backend: auto (GitHub first, Codemagic fallback) or codemagic (skip GitHub Mac runners)'
         type: choice
@@ -48,6 +51,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Test moepie release format
+        run: node --test .github/scripts/release*.test.mjs
       - name: Validate main, Test and version
         id: version
         env:
@@ -655,6 +660,9 @@ jobs:
           path: dist
       - name: Generate bilingual release notes
         env:
+          GOOGLE_AI_API_KEY: ${{ secrets.GOOGLE_AI_API_KEY }}
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+          MOEPIE_NOTES: ${{ inputs.notes }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           RELEASE_NOTES_MODEL: ${{ vars.RELEASE_NOTES_MODEL }}
         run: node .github/scripts/release-notes.mjs
@@ -671,7 +679,8 @@ jobs:
   # because the tag publish creates starts no workflow of its own.
   docker:
     needs: [prepare, publish]
-    if: inputs.publish
+    # A successful native macOS build skips mac-fallback, an indirect dependency.
+    if: "!cancelled() && inputs.publish && needs.prepare.result == 'success' && needs.publish.result == 'success'"
     permissions:
       contents: read
       packages: write

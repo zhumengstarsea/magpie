@@ -65,10 +65,13 @@ function routingPage(part) {
   // scroll anchoring, and a part emptied and filled again, measured between,
   // pulls the page up to what was left of it for that moment
   function steady(fn, v = $("#view-routing")) {
-    const top = v.scrollTop, isRt = v === $("#view-routing"), inner = isRt ? canvas.scrollTop : 0;
+    // the canvas is held only once it has been placed: before, its scroll
+    // is the 0 it starts at, and holding that put the first view back in
+    // the field's blank top-left corner
+    const top = v.scrollTop, isRt = v === $("#view-routing") && panReady, inner = isRt ? canvas.scrollTop : 0;
     try { return fn(); } finally {
       if (v.scrollTop !== top) v.scrollTop = top;
-      if (isRt && canvas.scrollTop !== inner) canvas.scrollTop = inner;
+      if (isRt && panReady && canvas.scrollTop !== inner) canvas.scrollTop = inner;
     }
   }
 
@@ -6214,6 +6217,7 @@ function routingPage(part) {
       log: t("its window began before magpie's log"),
       none: t("magpie sent nothing through it in this window"),
       credits: t("its calls may have been paid from credits"),
+      outside: t("too much of it was used outside magpie to reckon from"),
       balance: t("it has a balance beside its plan, so which of them paid for magpie's calls isn't known"),
     }[w.holdsWhy];
     if (spendWhy) return spendWhy;
@@ -6377,7 +6381,8 @@ function routingPage(part) {
         }
         if (p.lapse) lines.push("   " + t("at least {n} of the tokens left run out before it starts again, the first {when}", { n: fmtN(p.lapse), when: resetClock(new Date(p.lapseAt)) }));
         if (p.how.has("holds")) {
-          lines.push("   " + t("from the tokens magpie sent through it over the share used: use outside magpie makes it low"));
+          const elsewhere = p.ws.some((w) => !(w.spend?.cost > 0) && w.holds?.outside > 0);
+          lines.push("   " + t(elsewhere ? "from the tokens magpie sent through it over the share they used: use outside magpie at the same time makes it low" : "from the tokens magpie sent through it over the share used: use outside magpie makes it low"));
           const hs = p.ws.filter((w) => !(w.spend?.cost > 0) && w.holds?.tokens > 0).map((w) => w.holds), calls = hs.reduce((a, x) => a + (x.routed?.calls || 0), 0);
           if (calls > 0 && sinceText(hs)) lines.push("   " + t(calls === 1 ? "from 1 call since {when}" : "from {n} calls since {when}", { n: calls, when: sinceText(hs) }));
         }
@@ -9850,12 +9855,14 @@ function routingPage(part) {
     clearTimeout(viewTimer);
     viewTimer = 0;
     if (!viewTouched || !panReady || !stageW || !canvas.clientWidth || !canvas.clientHeight) return;
-    savedView = { v: 1, x: (canvas.scrollLeft + canvas.clientWidth / 2 - panPadX) / (scale * stageW),
-      y: (canvas.scrollTop + canvas.clientHeight / 2 - panPadY) / scale };
+    // the middle kept is on the stage: a view panned off it into the blank
+    // field came back blank on every visit after
+    savedView = { v: 1, x: Math.min(1, Math.max(0, (canvas.scrollLeft + canvas.clientWidth / 2 - panPadX) / (scale * stageW))),
+      y: Math.min(stageH, Math.max(0, (canvas.scrollTop + canvas.clientHeight / 2 - panPadY) / scale)) };
     try { localStorage.setItem("magpie.routingStageView", JSON.stringify(savedView)); } catch {}
   }
   canvas.addEventListener("scroll", () => {
-    if (!panReady || !canvas.clientWidth || !canvas.clientHeight) return;
+    if (!panReady || !canvas.clientWidth || !canvas.clientHeight || revealing) return;
     clearTimeout(viewTimer);
     viewTimer = setTimeout(saveView, 150);
   }, { passive: true });
@@ -9989,7 +9996,20 @@ function routingPage(part) {
   function atLabel() { setAttr(zAt, "aria-label", zAt.textContent + " · " + zAt.title); }
   zoomed();
   // a window grown (fitWindow, the view's width) gives back blank room at its foot
-  new ResizeObserver(() => { zoomed(); roomBack(); }).observe(canvas, { box: "border-box" });
+  // A view hidden (another page) and shown again has its scroll reset to
+  // 0, 0 by the browser: the field's blank top-left corner, which the
+  // scroll's save then kept. Shown again, it goes back to the view kept.
+  let wasShown = false, revealing = false;
+  new ResizeObserver(() => {
+    const on = !!(canvas.clientWidth && canvas.clientHeight);
+    zoomed(); roomBack();
+    if (on && !wasShown && panReady) {
+      revealing = true;
+      positionView(savedView ?? initialView);
+      requestAnimationFrame(() => { revealing = false; });
+    }
+    wasShown = on;
+  }).observe(canvas, { box: "border-box" });
   // the list is as tall as leaves the stage in sight above it: the reader
   // scrolls the list, not the page, and a request picked plays in view.
   // Its top stays where it is as it is sized, so a row just clicked does too
